@@ -39,7 +39,7 @@ ansi = ["pygments-ansi-color>=0.3"]
 [project.urls]
 Homepage = "https://pawamoy.github.io/markdown-exec"
 Documentation = "https://pawamoy.github.io/markdown-exec"
-Changelog = "https://pawamoy.github.io/markdown-exec/changelog"
+Changelog = "https://pawamoy.github.io/markdown-exec/latest/changelog/"
 Repository = "https://github.com/pawamoy/markdown-exec"
 Issues = "https://github.com/pawamoy/markdown-exec/issues"
 Discussions = "https://github.com/pawamoy/markdown-exec/discussions"
@@ -79,7 +79,6 @@ data = [
 [dependency-groups]
 maintain = [
     "git-changelog>=2.5",
-    "twine>=5.1",
     "yore>=0.3.3",
 ]
 ci = [
@@ -96,11 +95,11 @@ ci = [
     "zizmor>=1.0",
 ]
  docs = [
-    "ghp-import>=2.1",
     "markdown-callouts>=0.4",
+    # Zensical requires its compatible Mike fork until native versioning is available.
+    "mike @ git+https://github.com/squidfunk/mike.git@2d4ad799442f4592db8ad53b179bfb33db8c69ac",
     "mkdocstrings[python]>=0.29",
-    "zensical>=0.0.41",
-
+    "zensical>=0.1",
     # docs gallery
     "pydeps>=3.0; python_version == '3.12'",
     "diagrams>=0.24.1; python_version == '3.12'",

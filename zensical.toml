@@ -2,13 +2,13 @@
 site_name = "Markdown Exec"
 site_description = "Utilities to execute code blocks in Markdown files."
 site_author = "Timothée Mazzucotelli"
-site_url = "https://pawamoy.github.io/markdown-exec"
+site_url = "https://pawamoy.github.io/markdown-exec/"
 repo_url = "https://github.com/pawamoy/markdown-exec"
 repo_name = "pawamoy/markdown-exec"
 edit_uri = "edit/main/docs/"
 copyright = "Copyright &copy; 2022 Timothée Mazzucotelli"
-extra_css = ["css/apidocs.css"]
-extra_javascript = ["js/feedback.js"]
+extra_css = ["assets/css/apidocs.css"]
+extra_javascript = ["assets/js/feedback.js"]
 nav = [
   { "Home" = [
     { "Overview" = "index.md" },
@@ -38,6 +38,7 @@ nav = [
 # ----------------------------------------------------------------------------
 [project.theme]
 custom_dir = "docs/.overrides"
+favicon = "assets/img/favicon.svg"
 language = "en"
 features = [
     "announce.dismiss",
@@ -87,8 +88,12 @@ toggle.name = "Switch to system preference"
 logo = "material/currency-sign"
 
 # ----------------------------------------------------------------------------
-# Social configuration
+# Extra configuration
 # ----------------------------------------------------------------------------
+[project.extra.version]
+provider = "mike"
+default = "latest"
+
 [[project.extra.social]]
 icon = "fontawesome/brands/github"
 link = "https://github.com/pawamoy"
@@ -172,6 +177,25 @@ configurations = [{targets.include = ["reference/api.md"]}]
 # ----------------------------------------------------------------------------
 # Plugins configuration
 # ----------------------------------------------------------------------------
+[project.plugins.llmstxt]
+full_output = "llms-full.txt"
+
+[project.plugins.llmstxt.sections]
+Usage = ["index.md"]
+API = ["reference/api.md"]
+
+[project.plugins.markdown-exec]
+ansi = "required"
+
+[project.plugins.minify]
+minify_html = true
+minify_js = true
+minify_css = true
+minify_inline_js = true
+minify_inline_css = true
+js_files = ["assets/js/feedback.js"]
+css_files = ["assets/css/apidocs.css"]
+
 [project.plugins.mkdocstrings.handlers.python]
 paths = ["src"]
 inventories = ["https://docs.python.org/3/objects.inv"]
@@ -196,5 +220,7 @@ signature_crossrefs = true
 summary = true
 unwrap_annotated = true
 
-[project.plugins.markdown-exec]
-ansi = "required"
+[project.plugins.optimize]
+optimize_exclude = ["assets/images/favicon.png"]
+
+[project.plugins.privacy]

@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import os
 import re
+import shlex
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -150,23 +151,33 @@ def docs(ctx: Context, *cli_args: str, host: str = "127.0.0.1", port: int = 8000
 
 
 @duty
-def docs_deploy(ctx: Context) -> None:
-    """Deploy the documentation to GitHub pages."""
-    from ghp_import import ghp_import  # noqa: PLC0415
+def docs_deploy(ctx: Context, version: str = "") -> None:
+    """Deploy versioned documentation to GitHub Pages.
 
-    ctx.run(tools.zensical.build(), title="Building documentation site")
+    Parameters:
+        version: Documentation version. Default to the current tag, or `dev` for untagged commits.
+    """
+    if not version:
+        version = ctx.run(
+            ["git", "describe", "--tags", "--exact-match"],
+            capture="stdout",
+            silent=True,
+            nofail=True,
+        ).strip()
+    version = version or "dev"
+    stable = version != "dev"
+    aliases = ["latest"] if stable else []
     ctx.run(
-        ghp_import,
-        kwargs={
-            "srcdir": "site",
-            "mesg": "chore: Update documentation",
-            "push": True,
-            "force": True,
-        },
-        title="Deploying site to GitHub Pages",
-        command="ghp-import site -fpm 'chore: Update documentation'",
+        ["mike", "deploy", "--push", "--update-aliases", version, *aliases],
+        title=f"Deploying documentation for {version}",
         pty=PTY,
     )
+    if stable:
+        ctx.run(
+            ["mike", "set-default", "--push", "latest"],
+            title="Redirecting the documentation root to the latest release",
+            pty=PTY,
+        )
 
 
 @duty
@@ -204,10 +215,11 @@ def publish(ctx: Context) -> None:
             silent=True,
             allow_overrides=False,
         ).strip()
+    command = ["uv", "publish", *dists]
     ctx.run(
-        tools.twine.upload(*dists, skip_existing=True, password=password),
+        [*command, "--password", password] if password is not None else command,
         # Keep the password out of the displayed command, including on failure.
-        command=tools.twine.upload(*dists, skip_existing=True).cli_command,
+        command=shlex.join(command),
         title="Publishing distributions to PyPI",
         pty=PTY,
     )
