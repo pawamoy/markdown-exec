@@ -217,7 +217,7 @@ exptree(".", "filetree")
 If you know a project is using `argparse` to build its command line interface, and if it exposes its parser, then you can get the help message directly from the parser.
 
 ````md exec="1" source="tabbed-right"
-```python exec="true"
+```python exec="true" result="ansi"
 --8<-- "gallery/argparse_format.py"
 ```
 ````
