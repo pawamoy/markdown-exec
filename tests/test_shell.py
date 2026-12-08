@@ -23,8 +23,11 @@ from __future__ import annotations
 from textwrap import dedent
 from typing import TYPE_CHECKING
 
+import pytest
+
 if TYPE_CHECKING:
-    import pytest
+    from pathlib import Path
+
     from markdown import Markdown
 
 
@@ -103,3 +106,36 @@ def test_return_code(md: Markdown, caplog: pytest.LogCaptureFixture) -> None:
     )
     assert "Not in the mood" in html
     assert "exited with" not in caplog.text
+
+
+@pytest.mark.parametrize("fence_length", [8, 9, 16, 64])
+@pytest.mark.parametrize("separator", ["", "\x02", "\x03", "\x02\x03"])
+@pytest.mark.parametrize("returncode", [0, 1])
+def test_output_cannot_escape_code_block(
+    md: Markdown, tmp_path: Path, fence_length: int, separator: str, returncode: int
+) -> None:
+    """Keep executable fences and HTML from external output inside a code block."""
+    # Read the payload from a file so the outer Markdown parser cannot normalize it first.
+    marker = tmp_path / "executed"
+    fence = separator.join("`" * fence_length)
+    payload = (
+        f"{fence}\n"
+        '```python exec="1"\n'
+        "from pathlib import Path\n"
+        f"Path({str(marker)!r}).touch()\n"
+        "```\n\n"
+        "<script>alert('escaped')</script>\n\n"
+        f"{fence}\nstill code\n"
+    )
+    (tmp_path / "output.txt").write_text(payload, encoding="utf8")
+
+    # Failed commands must also keep their error output inert, without requiring result=.
+    result = 'result="text"' if returncode == 0 else ""
+    html = md.convert(
+        f'```sh exec="1" {result} workdir="{tmp_path}"\ncat output.txt\nexit {returncode}\n```',
+    )
+
+    assert not marker.exists()
+    assert "<script>" not in html
+    assert "&lt;script&gt;" in html
+    assert "still code" in html

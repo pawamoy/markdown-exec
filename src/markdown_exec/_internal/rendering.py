@@ -20,6 +20,7 @@
 
 from __future__ import annotations
 
+import re
 from contextlib import contextmanager
 from functools import cache
 from textwrap import indent
@@ -27,7 +28,7 @@ from typing import TYPE_CHECKING, Any
 from warnings import warn
 
 from markdown import Markdown
-from markdown.util import HTML_PLACEHOLDER_RE
+from markdown.util import ETX, HTML_PLACEHOLDER_RE, STX
 from markupsafe import Markup
 
 from markdown_exec._internal.processors import (
@@ -38,7 +39,6 @@ from markdown_exec._internal.processors import (
 )
 
 if TYPE_CHECKING:
-    import re
     from collections.abc import Generator
     from xml.etree.ElementTree import Element
 
@@ -57,7 +57,12 @@ def code_block(language: str, code: str, **options: str) -> str:
         The formatted code block.
     """
     opts = " ".join(f'{opt_name}="{opt_value}"' for opt_name, opt_value in options.items())
-    return f"````````{language} {opts}\n{code}\n````````"
+    # Markdown removes STX and ETX before parsing fences, which can join backtick runs.
+    normalized_code = code.replace(STX, "").replace(ETX, "")
+    longest_run = max((len(match[0]) for match in re.finditer(r"`+", normalized_code)), default=0)
+    # Keep output inside the code block so it cannot inject executable fences or HTML.
+    fence = "`" * max(8, longest_run + 1)
+    return f"{fence}{language} {opts}\n{code}\n{fence}"
 
 
 def tabbed(*tabs: tuple[str, str]) -> str:
