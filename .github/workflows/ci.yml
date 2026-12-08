@@ -67,7 +67,7 @@ jobs:
         python-version: ${{ matrix.python-version }}
 
     - name: Install Graphviz, D2, and Octave
-      if: ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12' }}
+      if: ${{ matrix.os == 'ubuntu-latest' && contains(fromJSON('["3.12", "3.13", "3.14", "3.15"]'), matrix.python-version) }}
       run: |
         sudo apt-get update
         sudo apt-get install --no-install-recommends --yes graphviz octave
@@ -81,6 +81,7 @@ jobs:
       run: make setup
 
     - name: Check if the documentation builds correctly
+      if: ${{ matrix.os == 'ubuntu-latest' && contains(fromJSON('["3.12", "3.13", "3.14", "3.15"]'), matrix.python-version) }}
       env:
         GH_TOKEN: ${{ github.token }}
       run: make check-docs
@@ -96,7 +97,7 @@ jobs:
 
     - name: Store objects inventory for tests
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-      if: ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12' }}
+      if: ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14' }}
       with:
         name: objects.inv
         path: site/objects.inv

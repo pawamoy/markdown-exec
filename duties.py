@@ -83,8 +83,8 @@ def check_quality(ctx: Context) -> None:
 
 
 @duty(
-    skip_if=sys.version_info[:2] != (3, 12),
-    skip_reason=pyprefix("Docs build only on Python 3.12"),
+    skip_if=not (3, 12) <= sys.version_info[:2] < (3, 16),
+    skip_reason=pyprefix("Docs build only on Python 3.12 through 3.15"),
     nofail=PY_VERSION == PY_DEV,
 )
 def check_docs(ctx: Context) -> None:
