@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 <!-- insertion marker -->
+## [1.14.1](https://github.com/pawamoy/markdown-exec/releases/tag/1.14.1) - 2026-12-08
+
+<small>[Compare with 1.14.0](https://github.com/pawamoy/markdown-exec/compare/1.14.0...1.14.1)</small>
+
+### Bug Fixes
+
+- Prevent injection in code blocks merely trying to display contents ([52fc3ff](https://github.com/pawamoy/markdown-exec/commit/52fc3ff60573bc53146cbfb714f860ebff701a6c) by Timothée Mazzucotelli).
+- Support older versions of GNU Octave ([0c1950d](https://github.com/pawamoy/markdown-exec/commit/0c1950d17c35de758db6cdf5536b9a726b98ee71) by MattG-K). [Issue-113](https://github.com/pawamoy/markdown-exec/issues/113), [PR-114](https://github.com/pawamoy/markdown-exec/pull/114), Co-authored-by: Matthieu Guerquin-Kern <matthieu.guerquin-kern@grenoble-inp.fr>
+
 ## [1.14.0](https://github.com/pawamoy/markdown-exec/releases/tag/1.14.0) - 2026-11-19
 
 <small>[Compare with 1.13.0](https://github.com/pawamoy/markdown-exec/compare/1.13.0...1.14.0)</small>
