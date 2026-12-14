@@ -20,6 +20,37 @@ set the `MARKDOWN_EXEC_AUTO` environment variable:
 MARKDOWN_EXEC_AUTO=python,bash
 ```
 
+## Disable all execution
+
+To disable execution for all code blocks, set the `MARKDOWN_EXEC_ENABLED` environment variable:
+
+```bash
+export MARKDOWN_EXEC_ENABLED=0
+```
+
+This works with direct SuperFences configuration and with the MkDocs plugin.
+The values `0`, `no`, `off`, `false`, and an empty string disable execution (case insensitive).
+Execution remains enabled when the variable is unset.
+The variable is checked for each code block, so changes take effect without restarting Python.
+
+For MkDocs, you can also set the Markdown Exec plugin's `enabled` option to `false`:
+
+```yaml
+# mkdocs.yml
+plugins:
+- markdown-exec:
+    enabled: false
+
+markdown_extensions:
+- pymdownx.superfences
+```
+
+Code blocks display their source with normal syntax highlighting, even if they specify `exec="on"` or use `MARKDOWN_EXEC_AUTO`.
+Execution options such as `source`, `result`, and `session` have no effect.
+Normal fence attributes, such as `data-*` attributes, are preserved.
+Both settings also disable the custom rendering of `tree` and `pyodide` blocks.
+Execution requires both settings to allow it: `enabled: true` cannot override a disabled environment variable.
+
 ## Options summary
 
 As the number of options grew over time,

@@ -15,6 +15,11 @@
           "markdownDescription": "https://pawamoy.github.io/markdown-exec",
           "type": "object",
           "properties": {
+            "enabled": {
+              "title": "Execute code blocks instead of only highlighting their source.",
+              "type": "boolean",
+              "default": true
+            },
             "languages": {
               "title": "The languages to enabled execution for.",
               "type": "array",

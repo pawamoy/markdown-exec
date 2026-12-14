@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import logging
 import os
+from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -70,6 +71,8 @@ patch_loggers(_get_logger)
 class MarkdownExecPluginConfig(Config):
     """Configuration of the plugin (for `mkdocs.yml`)."""
 
+    enabled = config_options.Type(bool, default=True)
+    """Whether to execute code blocks or only highlight their source."""
     ansi = config_options.Choice(("auto", "off", "required", True, False), default="auto")
     """Whether the `ansi` extra is required when installing the package."""
     languages = config_options.ListOfItems(
@@ -117,7 +120,7 @@ class MarkdownExecPlugin(BasePlugin[MarkdownExecPluginConfig]):
                 {
                     "name": language,
                     "class": language,
-                    "validator": validator,
+                    "validator": partial(validator, enabled=self.config.enabled),
                     "format": formatter,
                 },
             )

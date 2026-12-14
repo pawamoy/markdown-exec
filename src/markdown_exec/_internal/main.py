@@ -68,6 +68,8 @@ def validator(
     options: dict[str, Any],
     attrs: dict[str, Any],  # noqa: ARG001
     md: Markdown,  # noqa: ARG001
+    *,
+    enabled: bool = True,
 ) -> bool:
     """Validate code blocks inputs.
 
@@ -77,10 +79,36 @@ def validator(
         options: The container for options.
         attrs: The container for attrs:
         md: The Markdown instance.
+        enabled: Whether to allow execution, subject to `MARKDOWN_EXEC_ENABLED`.
 
     Returns:
-        Success or not.
+        Whether the execution formatter should handle the block.
     """
+    if not enabled or not _to_bool(os.getenv("MARKDOWN_EXEC_ENABLED", "1")):
+        # SuperFences reuses inputs for its default validator. Remove execution
+        # options and let it handle highlighting and ordinary attributes.
+        execution_options = {
+            "exec",
+            "id",
+            "idprefix",
+            "html",
+            "source",
+            "result",
+            "returncode",
+            "session",
+            "updatetoc",
+            "tabs",
+            "workdir",
+            "width",
+        }
+        if language == "tree":
+            execution_options.add("icons")
+        elif language == "pyodide":
+            execution_options.update(("version", "install", "assets", "theme", "height"))
+        for option in execution_options:
+            inputs.pop(option, None)
+        return False
+
     exec_value = language in MARKDOWN_EXEC_AUTO or _to_bool(inputs.pop("exec", "no"))
     if language not in {"tree", "pyodide"} and not exec_value:
         return False
