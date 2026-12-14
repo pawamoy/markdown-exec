@@ -216,8 +216,8 @@ The `tabbed-left` source option requires that you enable the [`pymdownx.tabbed`]
 
 ## Hiding lines from the source
 
-Every line that contains the string `markdown-exec: hide` will be hidden from the
-displayed source.
+To hide a single line from the displayed source, add `markdown-exec: hide` to that line.
+Hidden lines still execute and can produce output.
 
 === "Markdown"
     ````md
@@ -229,6 +229,23 @@ displayed source.
 === "Rendered"
     ```python exec="true" source="above"
     --8<-- "usage/hide.py"
+    ```
+
+To hide a range of lines, add `markdown-exec: hide-start` before the range and `markdown-exec: hide-end` after it.
+Markdown Exec hides both marker lines and all lines between them.
+You can use multiple ranges and single-line markers in the same code block.
+Without a closing marker, the range extends to the end of the code block.
+
+=== "Markdown"
+    ````md
+    ```python exec="true" source="above"
+    --8<-- "usage/hide_range.py"
+    ```
+    ````
+
+=== "Rendered"
+    ```python exec="true" source="above"
+    --8<-- "usage/hide_range.py"
     ```
 
 ## Change the titles of tabs

@@ -21,11 +21,13 @@
 from __future__ import annotations
 
 import re
+from html import unescape
 from textwrap import dedent
 from typing import TYPE_CHECKING
 
+import pytest
+
 if TYPE_CHECKING:
-    import pytest
     from markdown import Markdown
 
 
@@ -63,6 +65,37 @@ def test_output_html(md: Markdown) -> None:
         ),
     )
     assert html == "<p>**Bold!**\n</p>"
+
+
+@pytest.mark.parametrize(("language", "prompt"), [("python", ""), ("pycon", ">>> ")])
+@pytest.mark.parametrize("html", [False, True])
+def test_hidden_ranges_still_execute(md: Markdown, language: str, prompt: str, html: bool) -> None:
+    """Hide setup code from the source while keeping its execution and output."""
+    # Console prompts must not prevent range markers from being recognized.
+    markdown = dedent(
+        f"""
+        ```{language} exec="1" source="above" html="{int(html)}"
+        {prompt}# markdown-exec: hide-start
+        {prompt}greeting = "Hello"
+        {prompt}subject = "World"
+        {prompt}print("Hidden code ran")
+        {prompt}# markdown-exec: hide-end
+        {prompt}print(greeting, subject)
+        ```
+        """,
+    )
+
+    rendered = md.convert(markdown)
+    rendered_text = unescape(re.sub(r"<[^>]+>", "", rendered))
+
+    # Hidden assignments supply the visible statement, and hidden output remains visible.
+    assert "Hello World" in rendered_text
+    assert "Hidden code ran" in rendered_text
+    assert "print(greeting, subject)" in rendered_text
+    assert "greeting =" not in rendered_text
+    assert "subject =" not in rendered_text
+    assert 'print("Hidden code ran")' not in rendered_text
+    assert "markdown-exec: hide" not in rendered_text
 
 
 def test_error_raised(md: Markdown, caplog: pytest.LogCaptureFixture) -> None:

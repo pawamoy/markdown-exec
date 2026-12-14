@@ -84,7 +84,18 @@ def tabbed(*tabs: tuple[str, str]) -> str:
 
 
 def _hide_lines(source: str) -> str:
-    return "\n".join(line for line in source.split("\n") if "markdown-exec: hide" not in line).strip()
+    """Remove marked lines and ranges from the displayed source."""
+    lines = []
+    hidden = False
+    for line in source.split("\n"):
+        # Range markers contain the single-line marker, so check them first.
+        if "markdown-exec: hide-start" in line:
+            hidden = True
+        elif "markdown-exec: hide-end" in line:
+            hidden = False
+        elif not hidden and "markdown-exec: hide" not in line:
+            lines.append(line)
+    return "\n".join(lines).strip()
 
 
 def add_source(
