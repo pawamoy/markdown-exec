@@ -21,6 +21,7 @@
 from __future__ import annotations
 
 import textwrap
+from functools import partial
 from typing import TYPE_CHECKING, Any
 
 from markdown_exec._internal.formatters.base import base_format
@@ -44,4 +45,5 @@ def _transform_source(code: str) -> tuple[str, str]:
 
 
 def _format_console(**kwargs: Any) -> Markup:
-    return base_format(language="console", run=_run_sh, transform_source=_transform_source, **kwargs)
+    run = partial(_run_sh, workdir=kwargs.get("workdir"), width=kwargs.get("width"))
+    return base_format(language="console", run=run, transform_source=_transform_source, **kwargs)

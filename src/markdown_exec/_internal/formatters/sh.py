@@ -21,8 +21,10 @@
 from __future__ import annotations
 
 import subprocess
+from functools import partial
 from typing import Any
 
+from markdown_exec._internal.formatters._shell_session import _run_shell_session
 from markdown_exec._internal.formatters.base import ExecutionError, base_format
 from markdown_exec._internal.rendering import code_block
 
@@ -30,22 +32,30 @@ from markdown_exec._internal.rendering import code_block
 def _run_sh(
     code: str,
     returncode: int | None = None,
-    session: str | None = None,  # noqa: ARG001
+    session: str | None = None,
     id: str | None = None,  # noqa: A002,ARG001
+    *,
+    workdir: str | None = None,
+    width: int | None = None,
     **extra: str,
 ) -> str:
-    process = subprocess.run(  # noqa: S603
-        ["sh", "-c", code],  # noqa: S607
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        check=False,
-        encoding="utf8",
-    )
-    if process.returncode != returncode:
-        raise ExecutionError(code_block("sh", process.stdout, **extra), process.returncode)
-    return process.stdout
+    if session:
+        output, actual_returncode = _run_shell_session("sh", session, code, workdir=workdir, width=width)
+    else:
+        process = subprocess.run(  # noqa: S603
+            ["sh", "-c", code],  # noqa: S607
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            check=False,
+            encoding="utf8",
+        )
+        output, actual_returncode = process.stdout, process.returncode
+    if actual_returncode != returncode:
+        raise ExecutionError(code_block("sh", output, **extra), actual_returncode)
+    return output
 
 
 def _format_sh(**kwargs: Any) -> str:
-    return base_format(language="sh", run=_run_sh, **kwargs)
+    run = partial(_run_sh, workdir=kwargs.get("workdir"), width=kwargs.get("width"))
+    return base_format(language="sh", run=run, **kwargs)

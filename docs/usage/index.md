@@ -469,8 +469,8 @@ greet("Ping")
 ```
 ````
 
-WARNING: **Limitation:**
-Sessions only work with Python and Pycon syntax for now.
+Sessions work with Python, Pycon, Bash, sh, and console syntax.
+See [shell sessions](shell.md#sessions) for shell-specific behavior and examples.
 
 ## Literate Markdown
 

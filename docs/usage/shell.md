@@ -28,6 +28,41 @@ echo Markdown is **cool**
 ```
 ````
 
+## Sessions
+
+Use the `session` option to share shell state between code blocks:
+
+````md exec="1" source="block" title="Shell sessions"
+```bash exec="1" session="shell-example"
+name=world
+greet() { echo "Hello $name!"; }
+cd /
+```
+
+```bash exec="1" session="shell-example"
+greet
+pwd
+```
+````
+
+Blocks in the same session reuse one shell process, preserving variables, exported environment variables, functions, shell options, and the working directory.
+Each block captures only its own standard output and standard error.
+Blocks without a session name run in separate processes.
+
+Sessions with different names are independent.
+Bash sessions are separate from sh sessions, even when their names match.
+Console blocks use sh and can share sessions with sh blocks.
+
+The first block starts the shell in its current working directory and environment.
+The `workdir` option changes the session's working directory, including for subsequent blocks.
+The `width` option sets `COLUMNS` for the block's execution.
+Commands receive empty standard input unless the code supplies input through a pipe, here-document, or redirection.
+
+The `returncode` option applies to each block.
+A failed command can leave the session running, but `exit`, syntax errors, or options such as `set -e` can end the shell.
+If the shell exits, the next block with the same session name starts a fresh shell.
+Markdown Exec closes shell sessions when the Python process exits.
+
 ## Expecting a non-zero exit code
 
 You will sometimes want to run a command
