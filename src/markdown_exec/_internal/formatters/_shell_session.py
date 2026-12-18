@@ -51,8 +51,13 @@ class _ShellSession:
         # restored before printing the marker. Empty stdin protects later blocks.
         # Force output redirection with >| in case the session enables noclobber.
         with NamedTemporaryFile(mode="r+", encoding="utf8") as output:
+            redirections = f"< /dev/null >| {shlex.quote(output.name)} 2>&1"
+            traced_code = f"set -x\n{code}"
             commands = (
-                f"{width_assignment}command eval {shlex.quote(code)} < /dev/null >| {shlex.quote(output.name)} 2>&1\n"
+                "case $- in\n"
+                f"  *x*) set +x; {width_assignment}command eval {shlex.quote(traced_code)} {redirections} ;;\n"
+                f"  *) {width_assignment}command eval {shlex.quote(code)} {redirections} ;;\n"
+                "esac\n"
                 f"command printf '\\000{marker[1:]}%s\\000\\n' \"$?\"\n"
             )
             try:

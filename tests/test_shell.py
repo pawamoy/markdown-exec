@@ -352,7 +352,8 @@ def test_session_syntax_errors(md: Markdown, caplog: pytest.LogCaptureFixture, l
     recovered = md.convert(f'```{language} exec="yes" session="syntax"\necho recovered\n```')
 
     assert "error" in html.lower()
-    assert "exited with unexpected code 2" in caplog.text
+    # Bash versions differ in the status they return for an eval syntax error.
+    assert any(f"exited with unexpected code {status}" in caplog.text for status in (1, 2))
     assert recovered == "<p>recovered</p>"
 
 
@@ -377,6 +378,12 @@ def test_session_tracing(md: Markdown, language: str) -> None:
     assert "traced" in html
     assert "eval" not in html
     assert "command printf" not in html
+
+    # Disabling tracing in a block also applies to the next block.
+    md.convert(f'```{language} exec="yes" session="tracing"\nset +x\n```')
+    untraced = md.convert(f'```{language} exec="yes" session="tracing"\necho quiet\n```')
+
+    assert untraced == "<p>quiet</p>"
 
 
 @pytest.mark.parametrize("language", ["sh", "bash"])
