@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import subprocess
 from functools import partial
+from shutil import which
 from typing import Any
 
 from markdown_exec._internal.formatters._shell_session import _run_shell_session
@@ -44,6 +45,7 @@ def _run_sh(
     else:
         process = subprocess.run(  # noqa: S603
             ["sh", "-c", code],  # noqa: S607
+            executable=which("sh"),
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,

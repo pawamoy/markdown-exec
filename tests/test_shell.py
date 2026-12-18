@@ -182,26 +182,31 @@ def test_sessions_preserve_working_directory(md: Markdown, tmp_path: Path, langu
     # Start the session in an explicit workdir, then move to its subdirectory.
     directory = tmp_path / "session directory"
     directory.mkdir()
+    (directory / "location.txt").write_text("subdirectory", encoding="utf8")
     original_directory = Path.cwd()
 
     md.convert(
         f'```{language} exec="yes" session="directory" workdir="{tmp_path}"\ncd {shlex.quote(directory.name)}\n```'
     )
-    html = md.convert(f'```{language} exec="yes" session="directory"\npwd\n```')
 
-    assert html == f"<p>{directory}</p>"
+    # Git Bash and Python can spell the same Windows path differently.
+    html = md.convert(f'```{language} exec="yes" session="directory"\ncat location.txt\n```')
+
+    assert html == "<p>subdirectory</p>"
     assert Path.cwd() == original_directory
 
 
 @pytest.mark.parametrize("language", ["sh", "bash"])
 def test_session_workdir_can_be_overridden(md: Markdown, tmp_path: Path, language: str) -> None:
     """Apply an explicit workdir to an existing session and retain the change."""
+    # Only the new working directory contains the file.
+    (tmp_path / "location.txt").write_text("new directory", encoding="utf8")
     md.convert(f'```{language} exec="yes" session="workdir"\n:\n```')
 
-    overridden = md.convert(f'```{language} exec="yes" session="workdir" workdir="{tmp_path}"\npwd\n```')
-    retained = md.convert(f'```{language} exec="yes" session="workdir"\npwd\n```')
+    overridden = md.convert(f'```{language} exec="yes" session="workdir" workdir="{tmp_path}"\ncat location.txt\n```')
+    retained = md.convert(f'```{language} exec="yes" session="workdir"\ncat location.txt\n```')
 
-    assert overridden == f"<p>{tmp_path}</p>"
+    assert overridden == "<p>new directory</p>"
     assert retained == overridden
 
 

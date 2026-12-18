@@ -22,14 +22,17 @@ import atexit
 import shlex
 import subprocess
 from pathlib import Path
+from shutil import which
 from tempfile import NamedTemporaryFile
 from uuid import uuid4
 
 
 class _ShellSession:
     def __init__(self, shell: str) -> None:
+        # Windows searches System32 before PATH and can start the WSL launcher instead of Git Bash.
         self.process = subprocess.Popen(  # noqa: S603
             [shell],
+            executable=which(shell),
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
