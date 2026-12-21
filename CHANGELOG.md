@@ -5,6 +5,21 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 <!-- insertion marker -->
+## [1.15.0](https://github.com/pawamoy/markdown-exec/releases/tag/1.15.0) - 2026-12-21
+
+<small>[Compare with 1.14.1](https://github.com/pawamoy/markdown-exec/compare/1.14.1...1.15.0)</small>
+
+### Features
+
+- Support sessions for shell code blocks ([9f37550](https://github.com/pawamoy/markdown-exec/commit/9f375505d1e910246e6cf69003aa40f96484548f) by Timothée Mazzucotelli). [Issue-53](https://github.com/pawamoy/markdown-exec/issues/53)
+- Allow disabling execution globally ([d12c39d](https://github.com/pawamoy/markdown-exec/commit/d12c39d2240d3c3247e488bf621f72399bf86808) by Timothée Mazzucotelli). [Issue-59](https://github.com/pawamoy/markdown-exec/issues/59)
+- Allow hiding ranges of lines ([f403a3d](https://github.com/pawamoy/markdown-exec/commit/f403a3d7e8c4ccd3bb101be2bae96d6b52c6bb7a) by Timothée Mazzucotelli). [Issue-56](https://github.com/pawamoy/markdown-exec/issues/56)
+
+### Bug Fixes
+
+- Respect PATH when launching shell interpreters on Windows ([e5cfc39](https://github.com/pawamoy/markdown-exec/commit/e5cfc399eff7ec79d2c71a7d0a6e75a090160f8d) by Timothée Mazzucotelli).
+- Keep internal commands out of shell session traces ([39ecdf7](https://github.com/pawamoy/markdown-exec/commit/39ecdf7bb61f8c269bb5808b3b512b851f1b2406) by Timothée Mazzucotelli).
+
 ## [1.14.1](https://github.com/pawamoy/markdown-exec/releases/tag/1.14.1) - 2026-12-08
 
 <small>[Compare with 1.14.0](https://github.com/pawamoy/markdown-exec/compare/1.14.0...1.14.1)</small>
